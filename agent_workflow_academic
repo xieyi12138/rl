@@ -1,0 +1,47 @@
+// SQL to Go Agent Workflow
+digraph {
+	dpi=300 rankdir=TB ratio=fill size="8.27,11.69"
+	node [fillcolor=white fontname=Helvetica fontsize=12 penwidth=1.5 shape=box style="rounded,filled"]
+	edge [arrowsize=0.8 color="#333333" fontname=Helvetica fontsize=10]
+	subgraph cluster_input {
+		color=grey label="Input Phase" style=dashed
+		Start [label="Raw SQL DDL" fillcolor="#E3F2FD" shape=parallelogram]
+	}
+	subgraph cluster_process {
+		color=grey label="Preprocessing Module" style=dashed
+		Parse [label="AST Parsing & 
+Field Extraction"]
+		Config [label="Query Strategy Configuration
+(Equal/IN/Like/Range)"]
+		Context [label="Context Building" shape=box]
+	}
+	subgraph cluster_agent {
+		color=black label="Agent Core" style=bold
+		Prompt [label="Prompt Engineering
+(Template Construction)" fillcolor="#F5F5F5" style=filled]
+		LLM [label="Large Language Model
+(Inference Engine)" fillcolor="#E8EAF6" penwidth=2.0 shape=component style=filled]
+	}
+	subgraph cluster_post {
+		color=grey label="Post-processing Module" style=dashed
+		Extract [label="Response Parsing
+& Segmentation"]
+		Format [label="GORM Standardization"]
+	}
+	subgraph cluster_output {
+		color=grey label="Output Phase" style=dashed
+		DataLayer [label="Data Layer Code
+(CRUD/Options)" shape=note]
+		VOLayer [label="VO Layer Code
+(Meta Structs)" shape=note]
+	}
+	Start -> Parse
+	Parse -> Config [label=" Metadata"]
+	Config -> Context [label=" Selected Fields"]
+	Context -> Prompt [label=" Structured Context"]
+	Prompt -> LLM [label="  System Instruction"]
+	LLM -> Extract [label="  Generated Token Stream"]
+	Extract -> Format
+	Format -> DataLayer
+	Format -> VOLayer
+}
